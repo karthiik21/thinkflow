@@ -7,7 +7,8 @@ import { Toaster, toast } from 'react-hot-toast';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import './App.css';
 
-axios.defaults.baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const apiUrl = import.meta.env.VITE_API_URL?.trim();
+axios.defaults.baseURL = apiUrl || (import.meta.env.DEV ? 'http://localhost:5000' : '');
 axios.defaults.withCredentials = true;
 
 type UserData = { id: string; username: string; email: string; createdAt?: string };
@@ -101,7 +102,12 @@ function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       await axios.post(`/api/auth/${mode}`, form);
       await refresh(); navigate('/dashboard');
       toast.success(mode === 'login' ? 'Welcome back!' : 'Account created!');
-    } catch (error: any) { toast.error(error.response?.data?.message || 'Authentication failed'); }
+    } catch (error: any) {
+      const missingProductionApi = import.meta.env.PROD && !apiUrl;
+      toast.error(missingProductionApi
+        ? 'Authentication service is not configured. Set VITE_API_URL in Vercel to your backend URL.'
+        : error.response?.data?.message || 'Authentication failed');
+    }
     finally { setBusy(false); }
   };
   return <Page><div className="auth-wrap"><motion.form onSubmit={submit} className="auth-card" initial={{ scale: .97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>

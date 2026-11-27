@@ -24,3 +24,12 @@ Backend: http://localhost:5000
 - `npm run test` - backend tests
 
 Never commit `backend/.env`. Use `backend/.env.example` as the template.
+
+## Production deployment
+
+The frontend and API are deployed separately. Configure these values in the hosting dashboards:
+
+- **Vercel** (project root: `frontend`): set `VITE_API_URL` to the public Render backend origin, for example `https://your-backend-service.onrender.com`. Redeploy after changing it.
+- **Render** (service root: `backend`): build with `npm install && npm run build`, start with `npm start`, and set `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, and `FRONTEND_URL=https://thinkflow-eight.vercel.app`.
+
+`FRONTEND_URL` must exactly match the deployed frontend origin so credentialed CORS and secure authentication cookies work. Set the Render service's `MONGODB_URI` and `JWT_SECRET` as private environment variables; never place them in Vercel frontend variables.
