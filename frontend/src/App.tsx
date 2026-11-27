@@ -102,12 +102,7 @@ function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       await axios.post(`/api/auth/${mode}`, form);
       await refresh(); navigate('/dashboard');
       toast.success(mode === 'login' ? 'Welcome back!' : 'Account created!');
-    } catch (error: any) {
-      const missingProductionApi = import.meta.env.PROD && !apiUrl;
-      toast.error(missingProductionApi
-        ? 'Authentication service is not configured. Set VITE_API_URL in Vercel to your backend URL.'
-        : error.response?.data?.message || 'Authentication failed');
-    }
+    } catch (error: any) { toast.error(error.response?.data?.message || 'Authentication failed'); }
     finally { setBusy(false); }
   };
   return <Page><div className="auth-wrap"><motion.form onSubmit={submit} className="auth-card" initial={{ scale: .97, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
